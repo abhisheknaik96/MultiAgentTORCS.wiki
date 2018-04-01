@@ -8,6 +8,11 @@ The obvious solution is to have appropriate restarts of episodes for enabling fa
    
 One can modify the associated parameters and/or penalties with the above as well as add new conditions in `gym_torcs.py`
 
+### Important note
+* With multiple agents learning in the same environment, the following design choice is made - whenever any agent requires a restart, the episode is reset for *all* the agents. If the other agents are allowed to run till all of them crash or reach the maximum length of the episode, it'll fill the experience replays of the crashed agent(s) with garbage transitions, slowing down the learning.     
+* One way to think about this is that the learning occurs at the rate of of the slowest agent.     
+* In case you can think of a better design choice, please create a new issue and hopefully a pull request. :)
+
 ## 2. Exploration    
 Popular exploration techniques like epsilon-greedy cannot be used here with the 3 continuous actions, because it will result in useless combinations like when the value of brakes is more than that of acceleration, resulting in no movement. Instead a [Ornstein-Uhlenbeck process](http://planetmath.org/ornsteinuhlenbeckprocess) is commonly used to generate temporally-correlated exploration with inertia. In simple words, it has mean-reverting properties. One initializes the means around which you want the noise in acceleration and braking to appear. Now you don't get nonsensical values like that from an epsilon-greedy exploration.
 
